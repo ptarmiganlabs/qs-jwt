@@ -107,7 +107,7 @@ The CI workflow has the following jobs, all on GitHub-hosted runners. The build 
 
 1. **release-please** — Creates the GitHub release
 2. **sbom-build** — Generates and uploads the SBOM
-3. **release-macos-arm64** — Builds, signs, notarizes, and uploads the macOS binary
+3. **build-macos-arm64**, **sign-macos-arm64**, **package-macos-arm64**, **publish-macos-arm64** — Build the macOS binary, sign and notarize it in a job that runs none of the repository's code, then zip, try out and upload it
 4. **build-win64**, **sign-win64**, **publish-win64** — Build the Windows binary unsigned, sign it with Azure Artifact Signing in a job that runs none of the repository's code, then zip and upload it
 5. **release-linux** — Builds and uploads the Linux binary
 
