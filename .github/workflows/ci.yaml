@@ -355,10 +355,10 @@ jobs:
                   # What macOS knows the binary by: its identifier, and a Developer ID certificate that
                   # Apple issued to this team. A certificate swapped for somebody else's fails here.
                   REQUIREMENT: >-
-                    identifier "qs-jwt" and anchor apple generic
-                    and certificate 1[field.1.2.840.113635.100.6.2.6] exists
-                    and certificate leaf[field.1.2.840.113635.100.6.1.13] exists
-                    and certificate leaf[subject.OU] = "8DSHWRDQ8C"
+                      identifier "qs-jwt" and anchor apple generic
+                      and certificate 1[field.1.2.840.113635.100.6.2.6] exists
+                      and certificate leaf[field.1.2.840.113635.100.6.1.13] exists
+                      and certificate leaf[subject.OU] = "8DSHWRDQ8C"
               run: |
                   codesign --verify --strict --verbose=2 --test-requirement="=$REQUIREMENT" "to-sign/$BINARY"
                   details=$(codesign --display --verbose=2 "to-sign/$BINARY" 2>&1)
