@@ -44,24 +44,43 @@ Generates a Software Bill of Materials (SBOM) using the Microsoft SBOM Tool and 
 5. Upload `.spdx.json` to GitHub release
 6. Upload SBOM as workflow artifact (backup)
 
-### release-macos-arm64
+### macOS: build-macos-arm64, sign-macos-arm64, package-macos-arm64, publish-macos-arm64
 
-Builds, code signs, notarizes, and uploads the macOS arm64 binary.
+Builds the macOS arm64 binary, signs it with a Developer ID certificate, has Apple notarize it, and uploads it. Separate jobs, so that the job holding the signing identity runs none of the repository's code.
 
-**Runner:** `macos-15` (GitHub-hosted)
+**Runner:** `macos-15`, and `ubuntu-latest` for publishing (all GitHub-hosted)
 
-**Environment:** `release-signing`, which only the `main` branch may use
+**Condition:** Runs when a release is created. A signing rehearsal runs all but the last job.
 
-**Condition:** Runs when a release is created, or in a signing rehearsal
-
-**Steps:**
+**build-macos-arm64:**
 
 1. Check out the released commit
 2. Setup Node.js 24
 3. Check that `package.json` holds the version being released
-4. Install dependencies
-5. Run `scripts/release-macos.sh` (builds, signs, notarizes, creates zip). The Apple signing secrets are given to this step only.
-6. Upload zip to GitHub release (a rehearsal keeps it as a workflow artifact instead)
+4. Install dependencies, without running any dependency's install scripts
+5. Run `scripts/release-macos.sh`: builds the binary, checks that `qs-jwt --version` reports the right version, and prepares the other files the zip holds
+6. Upload the unsigned binary, and the other files, as workflow artifacts, and report the binary's SHA-256 to the signing job
+
+**sign-macos-arm64** (environment `release-signing`, which only the `main` branch may use):
+
+1. Download the unsigned binary and check that it has the SHA-256 the build job reported
+2. Sign it with the Developer ID certificate, in a keychain made for that step alone. The certificate is given to this step only.
+3. Verify the signature, and require it to be Ptarmigan Labs' own, with a timestamp and the hardened runtime
+4. Have Apple notarize the binary, and stop unless Apple accepts it. The notarization credentials are given to this step only.
+5. Upload the signed binary as a workflow artifact
+
+**package-macos-arm64:**
+
+1. Download the signed binary and the other files
+2. Zip them, and upload the zip as a workflow artifact
+3. Check that the binary in the zip is the one that was signed, and that it runs
+
+**publish-macos-arm64:**
+
+1. Download the zip, and check once more that it holds the binary that was signed
+2. Upload it to the GitHub release
+
+If signing fails, the release goes out without a macOS download rather than with an unsigned one.
 
 ### Windows: build-win64, sign-win64, publish-win64
 
@@ -141,8 +160,6 @@ It must be started on `main`: the `release-signing` environment admits no other 
 | `RELEASE_PLEASE_PAT`                     | Token for release-please (must have repo write access) |
 | `PROD_MACOS_CERTIFICATE_BASE64_CODESIGN` | Base64-encoded macOS signing certificate               |
 | `PROD_MACOS_CERTIFICATE_CODESIGN_PWD`    | Password for macOS signing certificate                 |
-| `PROD_MACOS_CERTIFICATE_CODESIGN_NAME`   | Name of macOS signing certificate                      |
-| `PROD_MACOS_CI_KEYCHAIN_PWD`             | Password for temporary build keychain                  |
 | `PROD_MACOS_NOTARIZATION_APPLE_ID`       | Apple ID for notarization                              |
 | `PROD_MACOS_NOTARIZATION_TEAM_ID`        | Apple team ID for notarization                         |
 | `PROD_MACOS_NOTARIZATION_PWD`            | App-specific password for notarization                 |

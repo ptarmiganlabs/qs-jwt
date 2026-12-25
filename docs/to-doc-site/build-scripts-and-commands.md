@@ -54,7 +54,7 @@ The license allowlist is maintained in `scripts/check-licenses.js`. To add a new
 | `scripts/build-binary-macos.sh` | Local macOS binary build (ad-hoc signing) |
 | `scripts/build-binary-win.ps1` | Local Windows binary build (no signing) |
 | `scripts/release-linux.sh` | CI Linux release build (zip + THIRD-PARTY-NOTICES.md) |
-| `scripts/release-macos.sh` | CI macOS release build (signing + notarization + zip) |
+| `scripts/release-macos.sh` | CI macOS release build (not yet signed; CI signs, notarizes and zips it in later jobs) |
 | `scripts/release-win.ps1` | CI Windows release build (zip + THIRD-PARTY-NOTICES.md) |
 | `scripts/check-licenses.js` | License compliance checker |
 

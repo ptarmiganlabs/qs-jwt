@@ -114,6 +114,7 @@ dist
 qs-jwt
 qs-jwt.cjs
 qs-jwt.exe
+macos-arm64-zip-extras/
 build.cjs
 build.mjs
 sea-prep.blob
